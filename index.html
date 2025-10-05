@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام متابعة المهام</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+            width: 100%;
+        }
+        
+        /* تصميم واجهة الدخول */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #3498db, #8e44ad);
+            position: relative;
+            padding: 20px;
+        }
+        
+        .developer-info-login {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .developer-info-login h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 14px;
+        }
+        
+        .developer-info-login p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .login-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-warning {
+            background: var(--warning-color);
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        
+        .btn-danger {
+            background: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        /* تصميم واجهة التطبيق الرئيسية */
+        .app-container {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .app-main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary-color);
+            background-color: #f8f9fa;
+        }
+        
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        
+        .section h2 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        /* تصميم نموذج إضافة مهمة */
+        .task-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-full-width {
+            grid-column: 1 / -1;
+        }
+        
+        /* تصميم إدارة أنواع المعاملات */
+        .transaction-types-management {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .transaction-types-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .transaction-type-tag {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .transaction-type-tag .remove-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 0;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .transaction-type-tag .remove-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .add-type-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .add-type-form input {
+            flex: 1;
+        }
+        
+        /* تصميم الفلاتر */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filters select, .filters input {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-width: 150px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        /* تصميم جدول المهام */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        table th, table td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        table th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        table tr:hover {
+            background-color: #e9f7fe;
+        }
+        
+        /* تلوين الصفوف حسب نوع المعاملة */
+        .task-row-cancelled {
+            background-color: #ffebee !important;
+            color: #c62828;
+        }
+        
+        .task-row-cancelled:hover {
+            background-color: #ffcdd2 !important;
+        }
+        
+        .task-row-cancelled td {
+            text-decoration: line-through;
+            color: #c62828;
+        }
+        
+        .task-row-completed {
+            background-color: #e8f5e9 !important;
+        }
+        
+        .task-row-inprogress {
+            background-color: #fff3e0 !important;
+        }
+        
+        .start-date {
+            background-color: #e8f6f3;
+            font-weight: bold;
+            color: #16a085;
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+        
+        .end-date {
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        .end-date.expired {
+            background-color: #ffcccc;
+            color: #c0392b;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .status-cancelled {
+            color: var(--danger-color);
+            font-weight: bold;
+            background-color: #ffebee;
+            padding: 5px 10px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .status-incomplete {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+        
+        .status-not-started {
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .progress-checkbox {
+            margin: 0 5px;
+        }
+        
+        .action-buttons button {
+            margin: 0 3px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .btn-edit {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        /* تصميم التقارير */
+        .report-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .report-filters select {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-width: 150px;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            height: 300px;
+            position: relative;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .stat-card.completed {
+            border-left-color: var(--success-color);
+        }
+        
+        .stat-card.in-progress {
+            border-left-color: var(--warning-color);
+        }
+        
+        .stat-card.cancelled {
+            border-left-color: var(--danger-color);
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .number {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+        
+        /* تصميم الفوتر */
+        footer {
+            background: var(--clear-color);
+            color: black;
+            padding: 20px 0;
+            margin-center: auto;
+            width: 100%;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .developer-info {
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .developer-info h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        
+        .developer-info p {
+            margin: 0;
+            font-size: 14px;
+        }
+        
+        .copyright {
+            text-align: center;
+            flex: 1;
+            font-size: 14px;
+            min-width: 200px;
+        }
+        
+        .version {
+            text-align: center;
+            flex: 1;
+            font-size: 14px;
+            color: #bbb;
+            min-width: 200px;
+        }
+        
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .task-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .nav-links {
+                justify-content: center;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .filters, .report-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .add-type-form {
+                flex-direction: column;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .developer-info-login {
+                position: relative;
+                bottom: auto;
+                left: auto;
+                margin-top: 20px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 20px;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-links a {
+                text-align: center;
+            }
+            
+            .filters {
+                gap: 10px;
+            }
+            
+            .filters select, .filters input {
+                min-width: 100%;
+            }
+            
+            .footer-content {
+                gap: 10px;
+            }
+            
+            .developer-info, .copyright, .version {
+                min-width: 100%;
+            }
+        }
+    </style>
+    <!-- إضافة مكتبة Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- واجهة الدخول -->
+    <div id="loginPage" class="login-container">
+        <div class="login-form">
+            <h2>تسجيل الدخول</h2>
+            <div class="form-group">
+                <label for="username">اسم المستخدم</label>
+                <input type="text" id="username" placeholder="أدخل اسم المستخدم">
+            </div>
+            <div class="form-group">
+                <label for="password">كلمة المرور</label>
+                <input type="password" id="password" placeholder="أدخل كلمة المرور">
+            </div>
+            <button id="loginBtn" class="btn btn-block">تسجيل الدخول</button>
+            
+            <div class="developer-info-login">            
+                <p>محمد مبروك عطية / Mohamed Mabrouk Attia</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- التطبيق الرئيسي -->
+    <div id="appPage" class="app-container">
+        <div class="app-main-content">
+            <header>
+                <div class="container">
+                    <div class="header-content">
+                        <div class="logo">نظام متابعة المهام</div>
+                        <div class="nav-links">
+                            <a href="#" id="tasksLink">المهام</a>
+                            <a href="#" id="addTaskLink">إضافة مهمة</a>
+                            <a href="#" id="reportsLink">التقارير</a>
+                            <a href="#" id="logoutLink">تسجيل الخروج</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="container">
+                <!-- قسم المهام -->
+                <section id="tasksSection" class="section">
+                    <h2>قائمة المهام</h2>
+                    
+                    <!-- فلتر المهام -->
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>فلتر حسب النوع</label>
+                            <select id="typeFilter">
+                                <option value="all">جميع المهام</option>
+                                <!-- سيتم ملء أنواع المعاملات بواسطة JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>فلتر حسب الإكمال</label>
+                            <select id="progressFilter">
+                                <option value="all">جميع النسب</option>
+                                <option value="0">0%</option>
+                                <option value="25">25%</option>
+                                <option value="50">50%</option>
+                                <option value="75">75%</option>
+                                <option value="100">100%</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>بحث بالاسم</label>
+                            <input type="text" id="searchFilter" placeholder="ابحث باسم المهمة...">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>فلتر حسب التاريخ</label>
+                            <input type="date" id="dateFilter">
+                        </div>
+                        
+                        <button id="resetFilters" class="btn" style="align-self: flex-end;">إعادة تعيين</button>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="tasksTable">
+                            <thead>
+                                <tr>
+                                    <th>مسلسل</th>
+                                    <th>اسم الهيئة</th>
+                                    <th>نوع المعاملة</th>
+                                    <th>تاريخ البداية</th>
+                                    <th>تاريخ النهاية</th>
+                                    <th>الإكمال %</th>
+                                    <th>النتيجة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tasksTableBody">
+                                <!-- سيتم ملء البيانات بواسطة JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- قسم إضافة مهمة -->
+                <section id="addTaskSection" class="section" style="display: none;">
+                    <h2>إضافة مهمة جديدة</h2>
+                    <form id="taskForm" class="task-form">
+                        <div class="form-group">
+                            <label for="taskName">اسم الهيئة</label>
+                            <input type="text" id="taskName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskType">نوع المعاملة</label>
+                            <select id="taskType" required>
+                                <!-- سيتم ملء أنواع المعاملات بواسطة JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="startDate">تاريخ البداية</label>
+                            <input type="date" id="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">تاريخ النهاية</label>
+                            <input type="date" id="endDate">
+                        </div>
+                        <div class="form-group form-full-width">
+                            <label>نسبة الإكمال</label>
+                            <div class="progress-container">
+                                <input type="checkbox" class="progress-checkbox" value="25"> 25%
+                                <input type="checkbox" class="progress-checkbox" value="25"> 25%
+                                <input type="checkbox" class="progress-checkbox" value="25"> 25%
+                                <input type="checkbox" class="progress-checkbox" value="25"> 25%
+                            </div>
+                        </div>
+                        <div class="form-group form-full-width">
+                            <button type="submit" class="btn btn-block">إضافة المهمة</button>
+                        </div>
+                    </form>
+
+                    <!-- قسم إدارة أنواع المعاملات -->
+                    <div class="transaction-types-management">
+                        <h3>إدارة أنواع المعاملات</h3>
+                        <div class="transaction-types-list" id="transactionTypesList">
+                            <!-- سيتم ملء أنواع المعاملات بواسطة JavaScript -->
+                        </div>
+                        <div class="add-type-form">
+                            <input type="text" id="newTransactionType" placeholder="أضف نوع معاملة جديد...">
+                            <button type="button" id="addTransactionType" class="btn btn-success btn-small">إضافة</button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- قسم التقارير -->
+                <section id="reportsSection" class="section" style="display: none;">
+                    <h2>تقارير المهام حسب نسبة الإكمال</h2>
+                    
+                    <!-- إحصائيات سريعة -->
+                    <div class="stats-cards">
+                        <div class="stat-card completed">
+                            <h3>المهام المكتملة</h3>
+                            <div class="number" id="completedCount">0</div>
+                        </div>
+                        <div class="stat-card in-progress">
+                            <h3>قيد التنفيذ</h3>
+                            <div class="number" id="inProgressCount">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>لم تبدأ بعد</h3>
+                            <div class="number" id="notStartedCount">0</div>
+                        </div>
+                        <div class="stat-card cancelled">
+                            <h3>ملغية</h3>
+                            <div class="number" id="cancelledCount">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- فلتر التقارير -->
+                    <div class="report-filters">
+                        <div class="filter-group">
+                            <label>عرض التقرير حسب</label>
+                            <select id="reportView">
+                                <option value="completion">نسبة الإكمال</option>
+                                <option value="type">نوع المعاملة</option>
+                                <option value="time">الفترة الزمنية</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>نسبة الإكمال</label>
+                            <select id="reportProgressFilter">
+                                <option value="all">جميع النسب</option>
+                                <option value="0">0% (لم تبدأ)</option>
+                                <option value="25">25%</option>
+                                <option value="50">50%</option>
+                                <option value="75">75%</option>
+                                <option value="100">100% (مكتملة)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label>نوع المعاملة</label>
+                            <select id="reportTypeFilter">
+                                <option value="all">جميع الأنواع</option>
+                                <!-- سيتم ملء أنواع المعاملات بواسطة JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="reportTable">
+                            <thead>
+                                <tr>
+                                    <th>مسلسل</th>
+                                    <th>اسم الهيئة</th>
+                                    <th>نوع المعاملة</th>
+                                    <th>تاريخ البداية</th>
+                                    <th>تاريخ النهاية</th>
+                                    <th>الإكمال %</th>
+                                    <th>النتيجة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <!-- سيتم ملء البيانات بواسطة JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- الفوتر -->
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="developer-info">
+                        <p>محمد مبروك عطية / Mohamed Mabrouk Attia</p>
+                    </div>
+                    <div class="copyright">
+                    </div>
+                    <div class="version">                
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ... (الكود السابق يبقى كما هو بدون تغيير)
+        // بيانات التطبيق
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let transactionTypes = JSON.parse(localStorage.getItem('transactionTypes')) || ['مكتملة', 'غير مكتملة', 'ملغية'];
+        let currentUser = null;
+        let progressChart = null;
+        
+        // عناصر DOM
+        const loginPage = document.getElementById('loginPage');
+        const appPage = document.getElementById('appPage');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutLink = document.getElementById('logoutLink');
+        
+        const tasksSection = document.getElementById('tasksSection');
+        const addTaskSection = document.getElementById('addTaskSection');
+        const reportsSection = document.getElementById('reportsSection');
+        
+        const tasksLink = document.getElementById('tasksLink');
+        const addTaskLink = document.getElementById('addTaskLink');
+        const reportsLink = document.getElementById('reportsLink');
+        
+        const taskForm = document.getElementById('taskForm');
+        const tasksTableBody = document.getElementById('tasksTableBody');
+        const reportTableBody = document.getElementById('reportTableBody');
+        
+        // عناصر إدارة أنواع المعاملات
+        const transactionTypesList = document.getElementById('transactionTypesList');
+        const newTransactionType = document.getElementById('newTransactionType');
+        const addTransactionTypeBtn = document.getElementById('addTransactionType');
+        
+        // عناصر الفلاتر
+        const typeFilter = document.getElementById('typeFilter');
+        const progressFilter = document.getElementById('progressFilter');
+        const searchFilter = document.getElementById('searchFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const resetFilters = document.getElementById('resetFilters');
+        
+        // عناصر تقارير الفلاتر
+        const reportView = document.getElementById('reportView');
+        const reportProgressFilter = document.getElementById('reportProgressFilter');
+        const reportTypeFilter = document.getElementById('reportTypeFilter');
+        
+        // عناصر الإحصائيات
+        const completedCount = document.getElementById('completedCount');
+        const inProgressCount = document.getElementById('inProgressCount');
+        const notStartedCount = document.getElementById('notStartedCount');
+        const cancelledCount = document.getElementById('cancelledCount');
+        
+        // وظيفة تحميل أنواع المعاملات في جميع القوائم
+        function loadTransactionTypes() {
+            // تحديث قائمة أنواع المعاملات في نموذج إضافة المهمة
+            const taskTypeSelect = document.getElementById('taskType');
+            taskTypeSelect.innerHTML = '';
+            transactionTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                taskTypeSelect.appendChild(option);
+            });
+            
+            // تحديث قائمة الفلتر في قسم المهام
+            typeFilter.innerHTML = '<option value="all">جميع المهام</option>';
+            transactionTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                typeFilter.appendChild(option);
+            });
+            
+            // تحديث قائمة الفلتر في قسم التقارير
+            reportTypeFilter.innerHTML = '<option value="all">جميع الأنواع</option>';
+            transactionTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                reportTypeFilter.appendChild(option);
+            });
+            
+            // تحديث قائمة عرض أنواع المعاملات
+            transactionTypesList.innerHTML = '';
+            transactionTypes.forEach(type => {
+                const tag = document.createElement('div');
+                tag.className = 'transaction-type-tag';
+                tag.innerHTML = `
+                    ${type}
+                    <button class="remove-btn" onclick="removeTransactionType('${type}')">×</button>
+                `;
+                transactionTypesList.appendChild(tag);
+            });
+        }
+        
+        // وظيفة إضافة نوع معاملة جديد
+        addTransactionTypeBtn.addEventListener('click', function() {
+            const newType = newTransactionType.value.trim();
+            if (newType && !transactionTypes.includes(newType)) {
+                transactionTypes.push(newType);
+                saveTransactionTypes();
+                loadTransactionTypes();
+                newTransactionType.value = '';
+            } else if (transactionTypes.includes(newType)) {
+                alert('نوع المعاملة موجود مسبقاً!');
+            }
+        });
+        
+        // وظيفة حذف نوع معاملة
+        window.removeTransactionType = function(type) {
+            if (confirm(`هل أنت متأكد من حذف نوع المعاملة "${type}"؟`)) {
+                // التحقق من عدم استخدام هذا النوع في أي مهمة
+                const isUsed = tasks.some(task => task.type === type);
+                if (isUsed) {
+                    alert('لا يمكن حذف هذا النوع لأنه مستخدم في بعض المهام!');
+                    return;
+                }
+                
+                transactionTypes = transactionTypes.filter(t => t !== type);
+                saveTransactionTypes();
+                loadTransactionTypes();
+            }
+        };
+        
+        // وظيفة حفظ أنواع المعاملات
+        function saveTransactionTypes() {
+            localStorage.setItem('transactionTypes', JSON.stringify(transactionTypes));
+        }
+        
+        // وظيفة تسجيل الدخول
+        loginBtn.addEventListener('click', function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username && password) {
+                currentUser = username;
+                loginPage.style.display = 'none';
+                appPage.style.display = 'block';
+                showSection(tasksSection);
+                loadTasks();
+            } else {
+                alert('يرجى إدخال اسم المستخدم وكلمة المرور');
+            }
+        });
+        
+        // وظيفة تسجيل الخروج
+        logoutLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            currentUser = null;
+            appPage.style.display = 'none';
+            loginPage.style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        });
+        
+        // التنقل بين الأقسام
+        tasksLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection(tasksSection);
+            loadTasks();
+        });
+        
+        addTaskLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection(addTaskSection);
+        });
+        
+        reportsLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showSection(reportsSection);
+            loadReports();
+        });
+        
+        // وظيفة إظهار القسم المحدد وإخفاء الآخرين
+        function showSection(section) {
+            tasksSection.style.display = 'none';
+            addTaskSection.style.display = 'none';
+            reportsSection.style.display = 'none';
+            
+            section.style.display = 'block';
+        }
+        
+        // إضافة مهمة جديدة
+        taskForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const taskName = document.getElementById('taskName').value;
+            const taskType = document.getElementById('taskType').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            // حساب نسبة الإكمال
+            const checkboxes = document.querySelectorAll('.progress-checkbox:checked');
+            let progress = 0;
+            checkboxes.forEach(checkbox => {
+                progress += parseInt(checkbox.value);
+            });
+            
+            // إذا كانت المعاملة ملغية، نجعل النسبة 0%
+            if (taskType === 'ملغية') {
+                progress = 0;
+                // إلغاء تحديد جميع checkboxes
+                document.querySelectorAll('.progress-checkbox').forEach(cb => cb.checked = false);
+            }
+            
+            // إنشاء المهمة الجديدة
+            const newTask = {
+                id: tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1,
+                name: taskName,
+                type: taskType,
+                startDate: startDate,
+                endDate: endDate,
+                progress: progress,
+                result: taskType === 'ملغية' ? 'ملغية' : progress + '%'
+            };
+            
+            tasks.push(newTask);
+            saveTasks();
+            loadTasks();
+            
+            // إعادة تعيين النموذج
+            taskForm.reset();
+            document.querySelectorAll('.progress-checkbox').forEach(cb => cb.checked = false);
+            
+            alert('تم إضافة المهمة بنجاح');
+            showSection(tasksSection);
+        });
+        
+        // تحميل المهام وعرضها مع الفلتر
+        function loadTasks() {
+            const typeValue = typeFilter.value;
+            const progressValue = progressFilter.value;
+            const searchValue = searchFilter.value.toLowerCase();
+            const dateValue = dateFilter.value;
+            
+            tasksTableBody.innerHTML = '';
+            
+            const filteredTasks = tasks.filter(task => {
+                // فلتر النوع
+                if (typeValue !== 'all' && task.type !== typeValue) {
+                    return false;
+                }
+                
+                // فلتر نسبة الإكمال
+                if (progressValue !== 'all' && task.progress !== parseInt(progressValue)) {
+                    return false;
+                }
+                
+                // فلتر البحث
+                if (searchValue && !task.name.toLowerCase().includes(searchValue)) {
+                    return false;
+                }
+                
+                // فلتر التاريخ
+                if (dateValue && task.startDate !== dateValue) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            filteredTasks.forEach(task => {
+                const row = document.createElement('tr');
+                
+                // تطبيق التلوين حسب نوع المعاملة
+                if (task.type === 'ملغية') {
+                    row.classList.add('task-row-cancelled');
+                } else if (task.progress === 100) {
+                    row.classList.add('task-row-completed');
+                } else if (task.progress > 0) {
+                    row.classList.add('task-row-inprogress');
+                }
+                
+                // تنسيق تاريخ البداية
+                const startDateCell = document.createElement('td');
+                startDateCell.innerHTML = `<span class="start-date">${formatDate(task.startDate)}</span>`;
+                
+                // تنسيق تاريخ النهاية
+                const endDateCell = document.createElement('td');
+                if (task.endDate) {
+                    const today = new Date();
+                    const endDate = new Date(task.endDate);
+                    endDateCell.innerHTML = `<span class="end-date ${endDate < today ? 'expired' : ''}">${formatDate(task.endDate)}</span>`;
+                } else {
+                    endDateCell.textContent = '---';
+                }
+                
+                // عرض نسبة الإكمال
+                const progressCell = document.createElement('td');
+                progressCell.textContent = task.type === 'ملغية' ? '0%' : task.progress + '%';
+                
+                // عرض النتيجة
+                const resultCell = document.createElement('td');
+                if (task.type === 'ملغية') {
+                    resultCell.innerHTML = '<span class="status-cancelled">ملغية</span>';
+                } else if (task.progress === 100) {
+                    resultCell.innerHTML = '<span class="status-completed">مكتمل</span>';
+                } else if (task.progress > 0) {
+                    resultCell.innerHTML = '<span class="status-incomplete">قيد التنفيذ</span>';
+                } else {
+                    resultCell.innerHTML = '<span class="status-not-started">لم يبدأ</span>';
+                }
+                
+                // أزرار الإجراءات
+                const actionsCell = document.createElement('td');
+                actionsCell.innerHTML = `
+                    <button class="btn-edit" onclick="editTask(${task.id})">تعديل</button>
+                    <button class="btn-delete" onclick="deleteTask(${task.id})">حذف</button>
+                `;
+                
+                row.innerHTML = `
+                    <td>${task.id}</td>
+                    <td>${task.name}</td>
+                    <td>${task.type}</td>
+                `;
+                
+                row.appendChild(startDateCell);
+                row.appendChild(endDateCell);
+                row.appendChild(progressCell);
+                row.appendChild(resultCell);
+                row.appendChild(actionsCell);
+                
+                tasksTableBody.appendChild(row);
+            });
+        }
+        
+        // تحميل التقارير والإحصائيات
+        function loadReports() {
+            const progressValue = reportProgressFilter.value;
+            const typeValue = reportTypeFilter.value;
+            const viewType = reportView.value;
+            
+            reportTableBody.innerHTML = '';
+            
+            // حساب الإحصائيات
+            const completedTasks = tasks.filter(task => task.progress === 100 && task.type !== 'ملغية').length;
+            const inProgressTasks = tasks.filter(task => task.progress > 0 && task.progress < 100 && task.type !== 'ملغية').length;
+            const notStartedTasks = tasks.filter(task => task.progress === 0 && task.type !== 'ملغية').length;
+            const cancelledTasks = tasks.filter(task => task.type === 'ملغية').length;
+            
+            completedCount.textContent = completedTasks;
+            inProgressCount.textContent = inProgressTasks;
+            notStartedCount.textContent = notStartedTasks;
+            cancelledCount.textContent = cancelledTasks;
+            
+            const filteredTasks = tasks.filter(task => {
+                // فلتر نسبة الإكمال
+                if (progressValue !== 'all' && task.progress !== parseInt(progressValue)) {
+                    return false;
+                }
+                
+                // فلتر النوع
+                if (typeValue !== 'all' && task.type !== typeValue) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            filteredTasks.forEach(task => {
+                const row = document.createElement('tr');
+                
+                // تطبيق التلوين حسب نوع المعاملة
+                if (task.type === 'ملغية') {
+                    row.classList.add('task-row-cancelled');
+                } else if (task.progress === 100) {
+                    row.classList.add('task-row-completed');
+                } else if (task.progress > 0) {
+                    row.classList.add('task-row-inprogress');
+                }
+                
+                // تنسيق تاريخ البداية
+                const startDateCell = document.createElement('td');
+                startDateCell.innerHTML = `<span class="start-date">${formatDate(task.startDate)}</span>`;
+                
+                // تنسيق تاريخ النهاية
+                const endDateCell = document.createElement('td');
+                if (task.endDate) {
+                    const today = new Date();
+                    const endDate = new Date(task.endDate);
+                    endDateCell.innerHTML = `<span class="end-date ${endDate < today ? 'expired' : ''}">${formatDate(task.endDate)}</span>`;
+                } else {
+                    endDateCell.textContent = '---';
+                }
+                
+                // عرض نسبة الإكمال
+                const progressCell = document.createElement('td');
+                progressCell.textContent = task.type === 'ملغية' ? '0%' : task.progress + '%';
+                
+                // عرض النتيجة
+                const resultCell = document.createElement('td');
+                if (task.type === 'ملغية') {
+                    resultCell.innerHTML = '<span class="status-cancelled">ملغية</span>';
+                } else if (task.progress === 100) {
+                    resultCell.innerHTML = '<span class="status-completed">مكتمل</span>';
+                } else if (task.progress > 0) {
+                    resultCell.innerHTML = '<span class="status-incomplete">قيد التنفيذ</span>';
+                } else {
+                    resultCell.innerHTML = '<span class="status-not-started">لم يبدأ</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>${task.id}</td>
+                    <td>${task.name}</td>
+                    <td>${task.type}</td>
+                `;
+                
+                row.appendChild(startDateCell);
+                row.appendChild(endDateCell);
+                row.appendChild(progressCell);
+                row.appendChild(resultCell);
+                
+                reportTableBody.appendChild(row);
+            });
+            
+            // رسم مخطط الإنجاز حسب نوع العرض
+            drawProgressChart(viewType);
+        }
+        
+        // رسم مخطط الإنجاز
+        function drawProgressChart(viewType = 'completion') {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            // إذا كان هناك مخطط موجود، نقوم بتدميره أولاً
+            if (progressChart) {
+                progressChart.destroy();
+            }
+            
+            let data, options, chartType;
+            
+            if (viewType === 'completion') {
+                // مخطط نسبة الإكمال
+                const progressData = [0, 25, 50, 75, 100];
+                const taskCounts = progressData.map(progress => 
+                    tasks.filter(task => task.progress === progress && task.type !== 'ملغية').length
+                );
+                
+                data = {
+                    labels: ['0% (لم يبدأ)', '25%', '50%', '75%', '100% (مكتمل)'],
+                    datasets: [{
+                        label: 'عدد المهام حسب نسبة الإنجاز',
+                        data: taskCounts,
+                        backgroundColor: [
+                            '#e74c3c',
+                            '#f39c12',
+                            '#3498db',
+                            '#9b59b6',
+                            '#2ecc71'
+                        ]
+                    }]
+                };
+                
+                chartType = 'pie';
+                options = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'توزيع المهام حسب نسبة الإنجاز'
+                        }
+                    }
+                };
+            } else if (viewType === 'type') {
+                // مخطط نوع المعاملة
+                const typeCounts = transactionTypes.map(type => 
+                    tasks.filter(task => task.type === type).length
+                );
+                
+                data = {
+                    labels: transactionTypes,
+                    datasets: [{
+                        label: 'عدد المهام حسب النوع',
+                        data: typeCounts,
+                        backgroundColor: [
+                            '#2ecc71',
+                            '#3498db',
+                            '#e74c3c',
+                            '#9b59b6',
+                            '#f39c12',
+                            '#1abc9c'
+                        ]
+                    }]
+                };
+                
+                chartType = 'bar';
+                options = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'توزيع المهام حسب نوع المعاملة'
+                        }
+                    }
+                };
+            }
+            
+            // إنشاء المخطط
+            progressChart = new Chart(ctx, {
+                type: chartType,
+                data: data,
+                options: options
+            });
+        }
+        
+        // وظائف مساعدة
+        function formatDate(dateString) {
+            if (!dateString) return '---';
+            
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-EG');
+        }
+        
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+        
+        // وظائف تعديل وحذف المهام
+        window.editTask = function(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                document.getElementById('taskName').value = task.name;
+                document.getElementById('taskType').value = task.type;
+                document.getElementById('startDate').value = task.startDate;
+                document.getElementById('endDate').value = task.endDate;
+                
+                // تعيين نسبة الإكمال
+                document.querySelectorAll('.progress-checkbox').forEach(cb => {
+                    cb.checked = false;
+                });
+                
+                let remainingProgress = task.progress;
+                const checkboxes = document.querySelectorAll('.progress-checkbox');
+                for (let i = 0; i < checkboxes.length && remainingProgress > 0; i++) {
+                    checkboxes[i].checked = true;
+                    remainingProgress -= 25;
+                }
+                
+                // حذف المهمة القديمة
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                
+                showSection(addTaskSection);
+            }
+        };
+        
+        window.deleteTask = function(id) {
+            if (confirm('هل أنت متأكد من حذف هذه المهمة؟')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                loadTasks();
+                
+                // إذا كنا في قسم التقارير، نقوم بتحديث المخطط
+                if (reportsSection.style.display === 'block') {
+                    loadReports();
+                }
+            }
+        };
+        
+        // إضافة مستمعات الأحداث للفلاتر
+        typeFilter.addEventListener('change', loadTasks);
+        progressFilter.addEventListener('change', loadTasks);
+        searchFilter.addEventListener('input', loadTasks);
+        dateFilter.addEventListener('change', loadTasks);
+        resetFilters.addEventListener('click', function() {
+            typeFilter.value = 'all';
+            progressFilter.value = 'all';
+            searchFilter.value = '';
+            dateFilter.value = '';
+            loadTasks();
+        });
+        
+        // مستمعات أحداث تقارير الفلاتر
+        reportView.addEventListener('change', loadReports);
+        reportProgressFilter.addEventListener('change', loadReports);
+        reportTypeFilter.addEventListener('change', loadReports);
+        
+        // إمكانية إضافة نوع معاملة بالضغط على Enter
+        newTransactionType.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTransactionTypeBtn.click();
+            }
+        });
+        
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            // تحميل أنواع المعاملات أولاً
+            loadTransactionTypes();
+            
+            // إذا كان هناك بيانات مخزنة، نعرض واجهة التطبيق مباشرة (لتسهيل الاختبار)
+            if (localStorage.getItem('tasks') || tasks.length > 0) {
+                // إضافة بعض البيانات التجريبية إذا لم تكن موجودة
+                if (tasks.length === 0) {
+                    tasks = [
+                        {
+                            id: 1,
+                            name: "إتمام المشروع الأول",
+                            type: "مكتملة",
+                            startDate: "2025-10-01",
+                            endDate: "2025-10-05",
+                            progress: 100,
+                            result: "100%"
+                        },
+                        {
+                            id: 2,
+                            name: "إتمام المشروع الثاني",
+                            type: "غير مكتملة",
+                            startDate: "2025-10-02",
+                            endDate: "2025-10-06",
+                            progress: 50,
+                            result: "50%"
+                        },
+                        {
+                            id: 3,
+                            name: "إتمام المشروع الثالث",
+                            type: "ملغية",
+                            startDate: "2025-10-03",
+                            endDate: "2025-10-07",
+                            progress: 0,
+                            result: "ملغية"
+                        },
+                        {
+                            id: 4,
+                            name: "مشروع جديد",
+                            type: "غير مكتملة",
+                            startDate: "2025-10-10",
+                            endDate: "2025-10-20",
+                            progress: 25,
+                            result: "25%"
+                        }
+                    ];
+                    saveTasks();
+                }
+                
+                loginPage.style.display = 'none';
+                appPage.style.display = 'block';
+                showSection(tasksSection);
+                loadTasks();
+            }
+        });
+    </script>
+</body>
+</html>
